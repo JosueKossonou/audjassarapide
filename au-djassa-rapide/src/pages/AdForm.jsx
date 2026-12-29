@@ -73,12 +73,12 @@ export default function AdForm() {
           <label>Marque
             <select value={form.brand} onChange={set('brand')} required>
               <option value=''>Choisir</option>
-              {['Samsung', 'iPhone', 'Tecno', 'Infinix', 'Autre'].map((b) => <option key={b}>{b}</option>)}
+              {['Samsung', 'iPhone', 'Tecno', 'Infinix','Xiaomi','Google' ,'Huawei','Honor','Itel','Autre'].map((b) => <option key={b}>{b}</option>)}
             </select>
           </label>
           <label>Stockage
             <select value={form.storage} onChange={set('storage')}>
-              {['32 Go', '64 Go', '128 Go', '256 Go', '512 Go', '1 To'].map((s) => <option key={s}>{s}</option>)}
+              {['16 Go', '32 Go', '64 Go', '128 Go', '256 Go', '512 Go', '1 To'].map((s) => <option key={s}>{s}</option>)}
             </select>
           </label>
         </div>
