@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../store/StoreContext'
 import { shrinkImage } from '../lib/helpers'
 
@@ -7,12 +7,19 @@ const MAX_PHOTOS = 8
 const empty = { title: '', brand: '', storage: '128 Go', condition: '', price: '', location: '', description: '', showCall: false }
 
 export default function AdForm() {
-  const { user, addAd, storageError } = useStore()
+  const { id } = useParams()
+  const { user, ads, addAd, updateAd, storageError } = useStore()
   const navigate = useNavigate()
-  const [form, setForm] = useState(empty)
-  const [photos, setPhotos] = useState([])
+
+  // Sur /modifier/:id, on ne retrouve que les annonces du vendeur connecté.
+  const editing = id ? ads.find((a) => a.id === Number(id) && a.ownerId === user.id) : null
+
+  const [form, setForm] = useState(() => (editing ? { ...editing, showCall: !!editing.callNumber } : empty))
+  const [photos, setPhotos] = useState(editing ? editing.photos || [] : [])
   const [error, setError] = useState('')
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
+
+  if (id && !editing) return <Navigate to='/compte' replace />
 
   async function onPhotos(e) {
     const files = Array.from(e.target.files)
@@ -32,7 +39,7 @@ export default function AdForm() {
   function onSubmit(e) {
     e.preventDefault()
     if (!photos.length) return setError('Ajoutez au moins une photo.')
-    addAd({
+    const data = {
       title: form.title.trim(),
       brand: form.brand,
       storage: form.storage,
@@ -42,13 +49,15 @@ export default function AdForm() {
       description: form.description.trim(),
       photos,
       callNumber: form.showCall ? user.call_number : '',
-    })
-    navigate('/')
+    }
+    if (editing) updateAd(editing.id, data)
+    else addAd(data)
+    navigate(editing ? '/compte' : '/')
   }
 
   return (
     <main className='auth'>
-      <h1>Publier une annonce</h1>
+      <h1>{editing ? 'Modifier l’annonce' : 'Publier une annonce'}</h1>
       <form onSubmit={onSubmit}>
         <label>Photos
           <small>De 1 à 8 photos. La première est la photo principale.</small>
@@ -73,12 +82,12 @@ export default function AdForm() {
           <label>Marque
             <select value={form.brand} onChange={set('brand')} required>
               <option value=''>Choisir</option>
-              {['Samsung', 'iPhone', 'Tecno', 'Infinix','Xiaomi','Google' ,'Huawei','Honor','Itel','Autre'].map((b) => <option key={b}>{b}</option>)}
+              {['Samsung', 'iPhone', 'Tecno', 'Infinix', 'Autre'].map((b) => <option key={b}>{b}</option>)}
             </select>
           </label>
           <label>Stockage
             <select value={form.storage} onChange={set('storage')}>
-              {['16 Go', '32 Go', '64 Go', '128 Go', '256 Go', '512 Go', '1 To'].map((s) => <option key={s}>{s}</option>)}
+              {['32 Go', '64 Go', '128 Go', '256 Go', '512 Go', '1 To'].map((s) => <option key={s}>{s}</option>)}
             </select>
           </label>
         </div>
@@ -98,7 +107,7 @@ export default function AdForm() {
         </label>
         <label>Description
           <textarea rows='4' minLength={15} value={form.description} onChange={set('description')}
-            placeholder='Batterie, accessoires, défauts éventuels, caracteristique...' required />
+            placeholder='Batterie, accessoires, défauts éventuels, raison de la vente…' required />
         </label>
 
         <p className='meta'>Les acheteurs vous écriront sur WhatsApp au {user.whatsapp}.</p>
@@ -110,7 +119,7 @@ export default function AdForm() {
         )}
 
         {(error || storageError) && <p className='error'>{error || storageError}</p>}
-        <button className='btn alt'>Publier</button>
+        <button className='btn alt'>{editing ? 'Enregistrer' : 'Publier'}</button>
       </form>
     </main>
   )

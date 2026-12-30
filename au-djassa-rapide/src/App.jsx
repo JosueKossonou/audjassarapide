@@ -21,6 +21,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route path='/compte' element={<Account />} />
           <Route path='/publier' element={<AdForm />} />
+          <Route path='/modifier/:id' element={<AdForm />} />
         </Route>
         <Route path='*' element={<NotFound />} />
       </Routes>

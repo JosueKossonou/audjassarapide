@@ -50,9 +50,13 @@ export function StoreProvider({ children }) {
     setAds([{ ...data, id, seller: user.name, ownerId: user.id, whatsapp: user.whatsapp, sold: false, createdAt: Date.now() }, ...ads])
     return id
   }
+  // Modifier garde la date de publication : l’annonce garde sa place dans la liste.
+  const updateAd = (id, data) => setAds(ads.map((a) => (a.id === id ? { ...a, ...data } : a)))
+  const setSold = (id, sold) => setAds(ads.map((a) => (a.id === id ? { ...a, sold } : a)))
+  const removeAd = (id) => setAds(ads.filter((a) => a.id !== id))
 
   return (
-    <Ctx.Provider value={{ user, ads, storageError, signUp, signIn, signOut, addAd }}>
+    <Ctx.Provider value={{ user, ads, storageError, signUp, signIn, signOut, addAd, updateAd, setSold, removeAd }}>
       {children}
     </Ctx.Provider>
   )
